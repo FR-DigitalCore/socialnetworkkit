@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Met l'application à jour sur le VPS. Lancé par GitHub Actions, ou à la main.
+# Met l'application à jour sur le VPS, à la main.
 # Si la nouvelle version ne démarre pas, la précédente est remise en place.
 set -euo pipefail
 
