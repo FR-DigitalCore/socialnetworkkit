@@ -10,7 +10,7 @@ import { sign } from './util.ts';
 
 export const SCOPES = ['read', 'write'];
 
-const INSTRUCTIONS = `Gère les réseaux sociaux de la personne connectée : Instagram, Facebook (Pages) et TikTok.
+const INSTRUCTIONS = `Gère les réseaux sociaux de la personne connectée : Instagram, Facebook (Pages), TikTok et LinkedIn (profil personnel, publication seulement).
 Commence par whoami : il donne les profils (marques), les comptes, leurs identifiants et ce que chaque réseau permet.
 Fuseau horaire : ${config.timezone}. Une date sans décalage est lue dans ce fuseau.
 
@@ -76,7 +76,7 @@ export function createMcpServer(auth: { name: string; canWrite: boolean }) {
     profiles: accounts.listProfiles(), accounts: accounts.listAccounts(), platforms: accounts.listPlatforms().map(({ platform, configured }) => ({ platform, configured })),
   }));
   tool('get_connect_url', 'Lien de connexion', "Lien à donner à la personne pour connecter un compte. Elle l'ouvre dans son navigateur.", READ,
-    { platform: z.enum(['instagram', 'facebook', 'tiktok']), profileId: z.string() }, (a) => ({ url: accounts.connectUrl(a.platform, a.profileId) }));
+    { platform: z.enum(['instagram', 'facebook', 'tiktok', 'linkedin']), profileId: z.string() }, (a) => ({ url: accounts.connectUrl(a.platform, a.profileId) }));
   tool('create_profile', 'Créer un profil', 'Crée un profil (une marque ou un client) qui regroupe des comptes.', LOCAL,
     { name: z.string().min(1).max(80) }, (a) => accounts.createProfile(a.name));
 

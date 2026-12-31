@@ -9,7 +9,7 @@ export const messagePage = (title: string, text: string) =>
   page(title, `<h1>${escape(title)}</h1><p>${escape(text)}</p><p><a class="button" href="/">Ouvrir le tableau de bord</a></p>`);
 
 export const loginPage = (next: string, error = '') => page('Connexion', `<h1>Social Network Kit</h1>
-<p>Un outil privé pour préparer, programmer et publier ses posts sur Instagram, Facebook et TikTok, et en suivre les résultats.</p>
+<p>Un outil privé pour préparer, programmer et publier ses posts sur Instagram, Facebook, TikTok et LinkedIn, et en suivre les résultats.</p>
 <form method="post" action="/login"><input type="hidden" name="next" value="${escape(next)}">
 <label>Mot de passe<input type="password" name="password" autocomplete="current-password" required autofocus></label>
 ${error ? `<p class="error" role="alert">${escape(error)}</p>` : ''}<button class="primary">Se connecter</button></form>`);
@@ -38,6 +38,7 @@ export const privacyPage = () => page('Politique de confidentialité', `<h1>Poli
 <p>Cette application est un outil privé, installé par la personne qui administre les comptes de réseaux sociaux connectés. Elle n'est pas ouverte au public.</p>
 <p>Elle conserve sur ce serveur les jetons d'accès (chiffrés), les posts, les statistiques, les commentaires et les messages reçus par ces comptes, afin d'y répondre et de publier.</p>
 <p>Pour TikTok, elle lit le profil (nom, photo, nombre d'abonnés) et la liste des vidéos publiques avec leurs statistiques. Elle n'envoie à TikTok que les vidéos, photos et légendes que l'administrateur choisit de publier.</p>
+<p>Pour LinkedIn, elle lit seulement le nom, la photo et l'identifiant du profil connecté, et n'envoie que les contenus que l'administrateur choisit de publier.</p>
 <p>Ces données ne sont ni vendues ni partagées. Elles ne sont transmises qu'aux réseaux concernés et aux assistants que l'administrateur a autorisés.</p>
 <p>Déconnecter un compte efface immédiatement ses jetons, statistiques, commentaires et messages. Pour demander la suppression de tes données, écris au compte avec lequel tu as échangé.</p>`);
 
@@ -48,7 +49,7 @@ export const termsPage = () => page("Conditions d'utilisation", `<h1>Conditions 
 <h2>Contenus</h2>
 <p>L'utilisateur est responsable de ce qu'il publie. Il doit détenir les droits nécessaires, y compris sur les musiques, et signaler les contenus commerciaux ou générés par IA quand le réseau le demande.</p>
 <h2>Réseaux connectés</h2>
-<p>L'utilisation reste soumise aux conditions d'Instagram, de Facebook et de TikTok. Publier sur TikTok suppose d'accepter la <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en">confirmation d'utilisation de la musique de TikTok</a>. Ces réseaux n'éditent pas cet outil et ne le parrainent pas.</p>
+<p>L'utilisation reste soumise aux conditions d'Instagram, de Facebook, de TikTok et de LinkedIn. Publier sur TikTok suppose d'accepter la <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en">confirmation d'utilisation de la musique de TikTok</a>. Ces réseaux n'éditent pas cet outil et ne le parrainent pas.</p>
 <h2>Accès et fin d'utilisation</h2>
 <p>L'utilisateur peut déconnecter un compte à tout moment depuis l'outil, ou retirer l'autorisation dans les réglages du réseau concerné.</p>
 <h2>Disponibilité</h2>

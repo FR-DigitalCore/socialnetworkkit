@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const view = $('view');
 const editor = $('editor');
-const LABELS = { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok' };
+const LABELS = { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', linkedin: 'LinkedIn' };
 const STATES = { pending: 'à venir', publishing: 'envoi en cours', published: 'en ligne', failed: 'échec', uncertain: 'à vérifier' };
 const PRIVACY = { PUBLIC_TO_EVERYONE: 'Tout le monde', MUTUAL_FOLLOW_FRIENDS: 'Amis', FOLLOWER_OF_CREATOR: 'Abonnés', SELF_ONLY: 'Moi uniquement' };
 let overview;
@@ -111,14 +111,15 @@ function block(post) {
 async function openEditor(post = null, date = null) {
   const library = await api('/media');
   const editable = !post || ['draft', 'scheduled', 'failed'].includes(post.status) && !post.targets.some((t) => t.status === 'uncertain');
-  const chosen = new Set(post ? post.targets.map((t) => t.accountId) : overview.accounts.filter((a) => !a.needsReconnect && a.profileId === overview.accounts[0].profileId).map((a) => a.id));
+  // LinkedIn est un profil personnel : il se coche à la main, jamais d'office.
+  const chosen = new Set(post ? post.targets.map((t) => t.accountId) : overview.accounts.filter((a) => !a.needsReconnect && a.platform !== 'linkedin' && a.profileId === overview.accounts[0].profileId).map((a) => a.id));
   let picked = post ? post.media.map((m) => m.id) : [];
   const o = post?.options ?? {};
   const has = (platform) => overview.accounts.some((a) => chosen.has(a.id) && a.platform === platform);
 
   const content = h('textarea', { rows: 7, value: post?.content ?? '', placeholder: 'Ta légende', disabled: !editable, oninput: count });
   const counter = h('span', { className: 'soft small' });
-  function count() { counter.textContent = `${content.value.length} caractères${has('instagram') || has('tiktok') ? ' sur 2200' : ''}`; }
+  function count() { counter.textContent = `${content.value.length} caractères${has('instagram') || has('tiktok') ? ' sur 2200' : has('linkedin') ? ' sur 3000' : ''}`; }
   const comment = h('textarea', { rows: 2, value: o.firstComment ?? '', disabled: !editable });
   const story = h('input', { type: 'checkbox', checked: Boolean(o.instagramStory), disabled: !editable });
   const draftBox = h('input', { type: 'checkbox', checked: Boolean(o.tiktokDraft), disabled: !editable });
@@ -343,6 +344,7 @@ async function connexions() {
       h('section', { className: 'stack' }, h('h2', {}, 'Réseaux'),
         overview.accounts.length > 0 && h('div', { className: 'list' }, overview.accounts.map((a) => h('div', {},
           h('p', {}, net(a.platform), h('strong', {}, a.username), h('span', { className: 'soft small' }, ` ${LABELS[a.platform]}${a.lastSyncAt ? `, actualisé le ${when(a.lastSyncAt)}` : ''}`)),
+          a.reconnectBefore && !a.needsReconnect && h('p', { className: 'soft small' }, `À reconnecter avant le ${new Date(a.reconnectBefore).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })} : ${LABELS[a.platform]} ne permet pas de renouveler l'accès automatiquement.`),
           a.needsReconnect && h('p', { className: 'error' }, 'La connexion a expiré. Reconnecte ce compte.'), a.lastSyncError && h('p', { className: 'error small' }, a.lastSyncError),
           h('div', { className: 'row' }, action('Déconnecter', async () => {
             if (confirm(`Déconnecter ${a.username} ? Ses statistiques, commentaires et messages seront effacés d'ici.`)) { await api(`/accounts/${a.id}`, 'DELETE'); await render(); }

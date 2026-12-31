@@ -48,12 +48,19 @@ export const config = {
     loginConfigId: env.FACEBOOK_LOGIN_CONFIG_ID ?? '',
   },
   tiktok: { id: env.TIKTOK_CLIENT_KEY ?? '', secret: env.TIKTOK_CLIENT_SECRET ?? '' },
+  linkedin: {
+    id: env.LINKEDIN_CLIENT_ID ?? '', secret: env.LINKEDIN_CLIENT_SECRET ?? '',
+    /** AAAAMM. LinkedIn retire chaque version au bout d'un an environ. */
+    version: env.LINKEDIN_API_VERSION || '202611',
+  },
   /** Surchargées par les tests pour parler à de faux serveurs. */
   urls: {
     instagramGraph: env.INSTAGRAM_GRAPH_URL ?? 'https://graph.instagram.com',
     instagramApi: env.INSTAGRAM_API_URL ?? 'https://api.instagram.com',
     facebookGraph: env.FACEBOOK_GRAPH_URL ?? 'https://graph.facebook.com',
     tiktok: env.TIKTOK_API_URL ?? 'https://open.tiktokapis.com',
+    linkedin: env.LINKEDIN_API_URL ?? 'https://api.linkedin.com',
+    linkedinAuth: env.LINKEDIN_AUTH_URL ?? 'https://www.linkedin.com',
   },
   pollIntervalMs: number('POLL_INTERVAL_MS', 5000, 1),
 };

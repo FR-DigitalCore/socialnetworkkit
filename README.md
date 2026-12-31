@@ -1,18 +1,18 @@
 # Social Network Kit
 
-Une plateforme open source et auto-hébergée pour gérer Instagram, Facebook et TikTok au même endroit, depuis un tableau de bord ou en discutant avec Claude, ChatGPT ou tout autre assistant compatible MCP.
+Une plateforme open source et auto-hébergée pour gérer Instagram, Facebook, TikTok et LinkedIn au même endroit, depuis un tableau de bord ou en discutant avec Claude, ChatGPT ou tout autre assistant compatible MCP.
 
 [![Démonstration : connecter ses comptes, programmer un post, demander à l'assistant, répondre et lire les statistiques](docs/demo.gif)](docs/demo.mp4)
 
 [Voir la vidéo complète](docs/demo.mp4) (1 min 12, sans son, données de démonstration)
 
-| | Instagram | Facebook (Pages) | TikTok |
-|---|---|---|---|
-| Publier et programmer | images, reels, carrousels, stories | texte, images, vidéo | vidéo, photos, brouillon dans l'app |
-| Musique ajoutée au reel | oui, avec la connexion par Facebook | non | dans l'app, sur un brouillon |
-| Statistiques | oui | oui | oui |
-| Commentaires | lire, répondre, masquer | lire, répondre, masquer | non proposé par l'API |
-| Messages privés | oui, sous 24 h | oui, sous 24 h | non proposé par l'API |
+| | Instagram | Facebook (Pages) | TikTok | LinkedIn (profil) |
+|---|---|---|---|---|
+| Publier et programmer | images, reels, carrousels, stories | texte, images, vidéo | vidéo, photos, brouillon dans l'app | texte, images, vidéo MP4 |
+| Musique ajoutée au reel | oui, avec la connexion par Facebook | non | dans l'app, sur un brouillon | non |
+| Statistiques | oui | oui | oui | réservé par LinkedIn |
+| Commentaires | lire, répondre, masquer | lire, répondre, masquer | non proposé par l'API | réservé par LinkedIn |
+| Messages privés | oui, sous 24 h | oui, sous 24 h | non proposé par l'API | non |
 
 ## Installer
 
@@ -46,6 +46,12 @@ Pour tes propres comptes, l'accès standard suffit. Gérer les comptes d'autres 
 > Tant que TikTok n'a pas audité l'application, la publication directe n'est acceptée que depuis un compte **privé**. En attendant, coche « Déposer en brouillon dans l'app TikTok » et termine le post sur ton téléphone.
 
 Pour publier des photos sur TikTok, vérifie aussi ton domaine chez eux. Si tu choisis la vérification par fichier, place ce fichier dans le dossier `verification` du volume de données.
+
+**LinkedIn** (profil personnel) : sur [linkedin.com/developers](https://www.linkedin.com/developers/apps), crée une application. Dans l'onglet « Products », ajoute « Share on LinkedIn » et « Sign In with LinkedIn using OpenID Connect », tous deux en libre-service. Dans « Auth », déclare l'adresse de retour `PUBLIC_URL/connect/linkedin/callback`, puis copie l'identifiant et le secret dans `LINKEDIN_CLIENT_ID` et `LINKEDIN_CLIENT_SECRET`.
+
+- Les posts partent en public, sur ton profil. Publier au nom d'une page d'entreprise demande un accès que LinkedIn n'accorde que sur dossier : ce n'est pas pris en charge.
+- L'accès dure 60 jours et LinkedIn ne permet pas de le renouveler automatiquement. La page Connexions affiche la date limite : reconnecte le compte avant.
+- Un lien dans le texte reste cliquable, mais sans aperçu : l'API de LinkedIn n'en crée pas.
 
 ## Connecter un assistant
 
@@ -87,8 +93,8 @@ npm run typecheck
 npm test
 ```
 
-Les tests utilisent de faux serveurs Meta et TikTok. Le code est dans `src/` : un connecteur par réseau dans `providers/`, la publication dans `posts.ts`, la réception et les statistiques dans `inbox.ts`, les outils des assistants dans `mcp.ts`. Pour ajouter un réseau, écris un connecteur qui respecte `providers/types.ts` et déclare-le dans `providers/index.ts`.
+Les tests utilisent de faux serveurs Meta, TikTok et LinkedIn. Le code est dans `src/` : un connecteur par réseau dans `providers/`, la publication dans `posts.ts`, la réception et les statistiques dans `inbox.ts`, les outils des assistants dans `mcp.ts`. Pour ajouter un réseau, écris un connecteur qui respecte `providers/types.ts` et déclare-le dans `providers/index.ts`.
 
 ## Licence
 
-Projet open source sous [licence MIT](LICENSE) : tu peux l'utiliser, le modifier et le redistribuer librement, en conservant la mention de licence. Il n'est affilié ni à Meta ni à TikTok.
+Projet open source sous [licence MIT](LICENSE) : tu peux l'utiliser, le modifier et le redistribuer librement, en conservant la mention de licence. Il n'est affilié ni à Meta, ni à TikTok, ni à LinkedIn.

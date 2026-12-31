@@ -2,6 +2,8 @@ import { requireAccount, withAccount } from './accounts.ts';
 import { config } from './config.ts';
 import { all, get, run, tx } from './db.ts';
 import { AuthExpiredError, UserError } from './errors.ts';
+import { providers } from './providers/index.ts';
+import type { PlatformName } from './providers/types.ts';
 import { localSlot, newId, now } from './util.ts';
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -15,13 +17,13 @@ export async function syncAccount(accountId: string) {
   });
 
   await withAccount(accountId, async (provider, session) => {
-    await step('Abonnés', provider.followers(session).then((followers) => {
+    await step('Abonnés', provider.followers?.(session).then((followers) => {
       if (followers === undefined) return;
       run('UPDATE accounts SET followers = ? WHERE id = ?', followers, accountId);
       run('INSERT INTO follower_history VALUES (?, ?, ?) ON CONFLICT DO UPDATE SET followers = excluded.followers', accountId, now().slice(0, 10), followers);
     }));
 
-    await step('Posts', provider.posts(session).then(async (posts) => {
+    await step('Posts', provider.posts?.(session).then(async (posts) => {
       tx(() => {
         for (const p of posts) {
           run(`INSERT INTO remote_posts VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -151,6 +153,7 @@ export function getStats(days = 30) {
       accountId: a.id, platform: a.platform, username: a.username, followers: a.followers,
       followerChange: first && a.followers !== null ? { since: first.day, change: a.followers - first.followers } : null,
       lastSyncAt: a.last_sync_at, ...totals,
+      ...(providers[a.platform as PlatformName].posts ? {} : { posts: null }), // illisible, à ne pas confondre avec zéro
     };
   });
 }

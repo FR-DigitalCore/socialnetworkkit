@@ -38,8 +38,10 @@ export function listAccounts() {
   return all<AccountRow>('SELECT * FROM accounts ORDER BY platform, username').map((a) => ({
     id: a.id, profileId: a.profile_id, platform: a.platform, username: a.username, avatarUrl: a.avatar_url,
     followers: a.followers, needsReconnect: Boolean(a.needs_reconnect), lastSyncAt: a.last_sync_at, lastSyncError: a.last_sync_error,
+    /** Date limite pour reconnecter à la main, quand le réseau ne permet pas de renouveler l'accès. */
+    reconnectBefore: providers[a.platform].refresh ? null : a.expires_at,
     supports: {
-      posts: true, stats: true, comments: Boolean(providers[a.platform].comments), messages: Boolean(providers[a.platform].conversations),
+      posts: true, stats: Boolean(providers[a.platform].posts), comments: Boolean(providers[a.platform].comments), messages: Boolean(providers[a.platform].conversations),
       audio: Boolean(providers[a.platform].searchAudio),
     },
   }));
@@ -93,7 +95,12 @@ export function disconnectAccount(id: string) {
 const refreshing = new Map<string, Promise<void>>();
 
 async function refreshIfNeeded(account: AccountRow, provider: Provider) {
-  if (!provider.refresh || !account.expires_at) return;
+  if (!account.expires_at) return;
+  if (!provider.refresh) {
+    if (Date.parse(account.expires_at) > Date.now()) return;
+    run('UPDATE accounts SET needs_reconnect = 1 WHERE id = ?', account.id);
+    throw new AuthExpiredError(`La connexion à ${provider.label} a expiré. Reconnecte le compte ${account.username}.`);
+  }
   if (Date.parse(account.expires_at) - Date.now() > (provider.refreshBeforeMs ?? 0)) return;
   let job = refreshing.get(account.id);
   if (!job) {
