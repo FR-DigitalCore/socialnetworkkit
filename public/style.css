@@ -120,6 +120,12 @@ dialog .search { flex-wrap: nowrap; }
 .slip { background: var(--sheet); width: min(30rem, 100%); padding: 2rem; border-radius: 8px; border-bottom: 9px solid var(--ink); display: grid; gap: 1.2rem; overflow-wrap: anywhere; }
 .slip form { display: grid; gap: 1.2rem; }
 
+.home { max-width: 44rem; margin: auto; padding: 3rem 1.5rem; display: grid; gap: 2.5rem; }
+.home section { display: grid; gap: .8rem; }
+.home h1 { font-size: 2.4rem; }
+.home ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .4rem; }
+.bar > .button { margin-left: auto; }
+
 @media (max-width: 900px) {
   .bar { flex-wrap: wrap; gap: .6rem; padding: .7rem 1rem; }
   .bar .primary { margin-left: auto; }

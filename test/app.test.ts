@@ -170,11 +170,13 @@ test('réception : synchronisation, réponse, fenêtre de 24 h', async () => {
 
 test('tableau de bord : fermé sans session, écritures d’un autre site refusées', async () => {
   assert.equal((await fetch(`${site}/api/overview`)).status, 401);
-  assert.equal((await fetch(site, { redirect: 'manual' })).status, 302);
+  const visitor = await (await fetch(site, { redirect: 'manual' })).text();
+  assert.ok(visitor.includes('href="/login"') && !visitor.includes('/app.js'));
   const login = await fetch(`${site}/login`, { method: 'POST', redirect: 'manual', body: new URLSearchParams({ password: PASSWORD, next: '//evil.example' }) });
   assert.equal(login.headers.get('location'), '/');
   const cookie = login.headers.get('set-cookie')!.split(';')[0]!;
   assert.equal((await fetch(`${site}/api/overview`, { headers: { cookie } })).status, 200);
+  assert.ok((await (await fetch(site, { headers: { cookie } })).text()).includes('/app.js'));
   const evil = await fetch(`${site}/api/profiles`, { method: 'POST', headers: { cookie, origin: 'https://evil.example', 'content-type': 'application/json' }, body: '{"name":"x"}' });
   assert.equal(evil.status, 403);
   for (const path of ['/style.css', '/app.js', '/fonts/text.woff2', '/fonts/display.woff2', '/privacy', '/terms']) assert.equal((await fetch(site + path)).status, 200, path);
