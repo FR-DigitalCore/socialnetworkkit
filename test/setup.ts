@@ -4,16 +4,16 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-export interface Call { method: string; path: string; query: URLSearchParams; body: any; auth?: string }
+export interface Call { method: string; path: string; query: URLSearchParams; body: any; auth?: string; version?: string }
 export const calls: Call[] = [];
 /** Réponses imposées par un test ; la première qui correspond gagne. */
-export const overrides: { match: RegExp; reply: (c: Call) => [number, unknown] | 'cut' | 'illisible' | 'grand identifiant' }[] = [];
+export const overrides: { match: RegExp; reply: (c: Call) => [number, unknown, Record<string, string>?] | 'cut' | 'illisible' | 'grand identifiant' }[] = [];
 
 let base = '';
 let ids = 100;
 const hoursAgo = (n: number) => new Date(Date.now() - n * 3600_000).toISOString();
 
-function answer(c: Call): [number, unknown] {
+function answer(c: Call): [number, unknown, Record<string, string>?] {
   const p = c.path.replace(/^\/v27\.0/, '');
   if (p === '/oauth/access_token' && c.method === 'POST') return [200, { access_token: 'ig-short', user_id: 1 }];
   if (p === '/access_token') return [200, { access_token: 'ig-long', expires_in: 5184000 }];
@@ -40,6 +40,17 @@ function answer(c: Call): [number, unknown] {
   if (p === '/upload') return [201, {}];
   if (p === '/v2/post/publish/status/fetch/') return [200, { data: { status: 'PUBLISH_COMPLETE', publicaly_available_post_id: [777] }, error: { code: 'ok' } }];
   if (p === '/v2/video/list/') return [200, { data: { videos: [] }, error: { code: 'ok' } }];
+  if (p === '/oauth/v2/accessToken') return [200, { access_token: 'li-token', expires_in: 5184000 }];
+  if (p === '/v2/userinfo') return [200, { sub: 'li1', name: 'Atelier Perso' }];
+  if (p === '/rest/images') return [200, { value: { uploadUrl: `${base}/li-image`, image: `urn:li:image:${ids++}` } }];
+  if (p === '/rest/videos' && c.query.get('action') === 'initializeUpload') {
+    const size = c.body.initializeUploadRequest.fileSizeBytes;
+    return [200, { value: { video: 'urn:li:video:1', uploadToken: 'jeton-envoi', uploadInstructions: [
+      { uploadUrl: `${base}/li-video/1`, firstByte: 0, lastByte: 59 }, { uploadUrl: `${base}/li-video/2`, firstByte: 60, lastByte: size - 1 }] } }];
+  }
+  if (p === '/rest/videos') return [200, null];
+  if (p.startsWith('/li-')) return [201, null, { etag: `part${p.at(-1)}` }];
+  if (p === '/rest/posts') return [201, null, { 'x-restli-id': 'urn:li:share:42' }];
   if (c.method === 'POST') return [200, { id: `id${ids++}` }];
   return [200, { status_code: 'FINISHED', permalink: 'https://instagram.com/p/new', permalink_url: '/page1/posts/new' }];
 }
@@ -51,7 +62,7 @@ const fake = createServer((req, res) => {
     const raw = Buffer.concat(chunks);
     const type = req.headers['content-type'] ?? '';
     const body = type.includes('json') ? JSON.parse(raw.toString()) : type.includes('urlencoded') ? Object.fromEntries(new URLSearchParams(raw.toString())) : raw;
-    const c: Call = { method: req.method!, path: url.pathname, query: url.searchParams, body, auth: req.headers.authorization };
+    const c: Call = { method: req.method!, path: url.pathname, query: url.searchParams, body, auth: req.headers.authorization, version: req.headers['linkedin-version'] as string | undefined };
     calls.push(c);
     const custom = overrides.find((o) => o.match.test(`${c.method} ${c.path}`))?.reply(c);
     if (custom === 'cut') return void req.socket.destroy();
@@ -60,8 +71,8 @@ const fake = createServer((req, res) => {
     if (custom === 'grand identifiant') return void res.writeHead(200).end('{"data":{"status":"PUBLISH_COMPLETE","publicaly_available_post_id":[7512345678901234567]},"error":{"code":"ok"}}');
     // Comme le vrai TikTok : aucun paramètre accepté après le type du formulaire.
     const malformed = url.pathname === '/v2/oauth/token/' && type !== 'application/x-www-form-urlencoded';
-    const [status, json] = custom ?? (malformed ? [400, { error: 'invalid_request', error_description: 'The request parameters are malformed.' }] : answer(c));
-    res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(json));
+    const [status, json, extra] = custom ?? (malformed ? [400, { error: 'invalid_request', error_description: 'The request parameters are malformed.' }] : answer(c));
+    res.writeHead(status, { 'content-type': 'application/json', ...extra }).end(json === null ? '' : JSON.stringify(json));
   });
 });
 await new Promise<void>((r) => fake.listen(0, '127.0.0.1', r));
@@ -75,4 +86,5 @@ Object.assign(process.env, {
   PORT: String(port), PUBLIC_URL: site, ADMIN_PASSWORD: PASSWORD, APP_SECRET: 'x'.repeat(40), TIMEZONE: 'Europe/Paris', POLL_INTERVAL_MS: '5',
   DATA_DIR: mkdtempSync(join(tmpdir(), 'snk-')), INSTAGRAM_APP_ID: 'a', INSTAGRAM_APP_SECRET: 'b', FACEBOOK_APP_ID: 'a', FACEBOOK_APP_SECRET: 'b',
   TIKTOK_CLIENT_KEY: 'a', TIKTOK_CLIENT_SECRET: 'b', INSTAGRAM_GRAPH_URL: base, INSTAGRAM_API_URL: base, FACEBOOK_GRAPH_URL: base, TIKTOK_API_URL: base,
+  LINKEDIN_CLIENT_ID: 'a', LINKEDIN_CLIENT_SECRET: 'b', LINKEDIN_API_URL: base, LINKEDIN_AUTH_URL: base,
 });

@@ -1,4 +1,4 @@
-export type PlatformName = 'instagram' | 'facebook' | 'tiktok';
+export type PlatformName = 'instagram' | 'facebook' | 'tiktok' | 'linkedin';
 
 export interface Session { externalId: string; username: string; token: string }
 
@@ -51,15 +51,16 @@ export interface Provider {
   configured(): boolean;
   authorizeUrl(state: string, redirectUri: string): string;
   exchange(code: string, redirectUri: string): Promise<ConnectedAccount[]>;
-  /** Renouvelle le jeton ; absent quand le jeton n'expire pas. */
+  /** Renouvelle le jeton ; absent quand il n'expire pas, ou quand il faut reconnecter le compte à la main. */
   refresh?(token: string, refreshToken: string | null): Promise<Pick<ConnectedAccount, 'accessToken' | 'refreshToken' | 'expiresAt'>>;
   /** Avance avec laquelle renouveler. */
   refreshBeforeMs?: number;
   /** Lève une UserError si ce contenu ne peut pas partir sur ce réseau. */
-  validate(input: Pick<PublishInput, 'content' | 'options'> & { media: Pick<PublishMedia, 'type'>[] }): void;
+  validate(input: Pick<PublishInput, 'content' | 'options'> & { media: Pick<PublishMedia, 'type' | 'mime' | 'bytes'>[] }): void;
   publish(session: Session, input: PublishInput): Promise<PublishResult>;
-  followers(session: Session): Promise<number | undefined>;
-  posts(session: Session): Promise<RemotePost[]>;
+  /** Absents quand le réseau n'autorise pas la lecture. */
+  followers?(session: Session): Promise<number | undefined>;
+  posts?(session: Session): Promise<RemotePost[]>;
   /** Musiques ou sons à ajouter à une vidéo ; sans recherche, les tendances. */
   searchAudio?(session: Session, query: string | undefined, type: 'music' | 'original_sound'): Promise<AudioTrack[]>;
   comments?(session: Session, postId: string): Promise<RemoteComment[]>;
