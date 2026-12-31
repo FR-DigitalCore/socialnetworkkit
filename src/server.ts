@@ -15,7 +15,7 @@ import * as inbox from './inbox.ts';
 import { createMcpServer, postFields, SCOPES } from './mcp.ts';
 import * as media from './media.ts';
 import * as oauth from './oauth.ts';
-import { consentPage, loginPage, messagePage, privacyPage, termsPage, uploadPage } from './pages.ts';
+import { consentPage, homePage, loginPage, messagePage, privacyPage, termsPage, uploadPage } from './pages.ts';
 import * as posts from './posts.ts';
 import { safeEqual, sha256, sign, verify } from './util.ts';
 
@@ -205,7 +205,7 @@ api.post('/keys', (req, res) => {
 api.delete('/grants/:id', (req, res) => { oauth.revokeGrant(id(req)); res.json({}); });
 app.use('/api', api);
 
-app.get('/', requireSession);
+app.get('/', (_req, res, next) => { res.locals.signedIn ? next() : res.type('html').send(homePage()); });
 app.use(express.static(join(root, 'public')));
 app.use((_req, res) => { res.status(404).type('html').send(messagePage('Page introuvable', "Cette adresse n'existe pas.")); });
 

@@ -5,6 +5,32 @@ export const page = (title: string, body: string) => `<!doctype html><html lang=
 <body class="single"><main class="slip">${body}
 <p class="legal"><a href="/privacy">Politique de confidentialité</a> <a href="/terms">Conditions d’utilisation</a></p></main></body></html>`;
 
+/** Accueil public : présente l'outil à qui n'est pas connecté. TikTok et Meta refusent un site réduit à une page de connexion. */
+export const homePage = () => `<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Social Network Kit</title>
+<meta name="description" content="Prépare, programme et publie sur Instagram, Facebook et TikTok depuis ton propre serveur.">
+<link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"></head>
+<body><header class="bar"><a class="brand" href="/"><img src="/icon.svg" alt="" width="26" height="26">Social Network Kit</a>
+<a class="button" href="/login">Se connecter</a></header>
+<main class="home">
+<section><h1>Tes posts Instagram, Facebook et TikTok, préparés au même endroit</h1>
+<p>Social Network Kit est un outil open source que chacun installe sur son propre serveur. Il sert à préparer, programmer et publier ses contenus, puis à en suivre les résultats.</p>
+<p>Cette instance est privée : seule la personne qui l'a installée peut s'y connecter.</p>
+<p class="row"><a class="button" href="https://github.com/alexisboizard/socialnetworkkit">Voir le code et l'installer</a></p></section>
+<section><h2>Ce que fait l'outil</h2><ul>
+<li><strong>Publier :</strong> images, vidéos, carrousels et stories, tout de suite ou à l'heure choisie.</li>
+<li><strong>Répondre :</strong> commentaires et messages privés d'Instagram et de Facebook.</li>
+<li><strong>Mesurer :</strong> abonnés, vues et interactions de chaque post.</li>
+<li><strong>Déléguer :</strong> un assistant compatible MCP peut préparer les posts, avec l'accord du propriétaire.</li></ul></section>
+<section><h2>Avec TikTok</h2>
+<p>Le propriétaire connecte son compte depuis la page d'autorisation de TikTok. L'outil lit alors son profil, son nombre d'abonnés et les statistiques de ses vidéos publiques.</p>
+<p>Avant chaque publication directe, il voit le nom du compte et un aperçu. Il choisit lui-même qui peut voir le post, les interactions permises et la mention commerciale. Il peut aussi déposer un brouillon et le terminer dans l'app TikTok.</p>
+<p>Rien n'est ajouté à ses vidéos : ni logo, ni filigrane.</p></section>
+<section><h2>Les données</h2>
+<p>Elles restent sur ce serveur, et les jetons d'accès y sont chiffrés. Déconnecter un compte les efface. Les détails sont dans la politique de confidentialité.</p></section>
+<p class="legal"><a href="/privacy">Politique de confidentialité</a> <a href="/terms">Conditions d’utilisation</a></p>
+<p class="soft small">Social Network Kit n'est affilié ni à Meta ni à TikTok.</p></main></body></html>`;
+
 export const messagePage = (title: string, text: string) =>
   page(title, `<h1>${escape(title)}</h1><p>${escape(text)}</p><p><a class="button" href="/">Ouvrir le tableau de bord</a></p>`);
 
@@ -37,7 +63,7 @@ ${error ? `<p class="error" role="alert">${escape(error)}</p>` : ''}
 export const privacyPage = () => page('Politique de confidentialité', `<h1>Politique de confidentialité</h1>
 <p>Cette application est un outil privé, installé par la personne qui administre les comptes de réseaux sociaux connectés. Elle n'est pas ouverte au public.</p>
 <p>Elle conserve sur ce serveur les jetons d'accès (chiffrés), les posts, les statistiques, les commentaires et les messages reçus par ces comptes, afin d'y répondre et de publier.</p>
-<p>Pour TikTok, elle lit le profil (nom, photo, nombre d'abonnés) et la liste des vidéos publiques avec leurs statistiques. Elle n'envoie à TikTok que les vidéos, photos et légendes que l'administrateur choisit de publier.</p>
+<p>Pour TikTok, elle lit le profil (nom, photo, nombre d'abonnés) et la liste des vidéos publiques avec leurs statistiques. Après une publication, elle garde l'identifiant et le lien du post. Elle n'envoie à TikTok que les vidéos, photos et légendes que l'administrateur choisit de publier.</p>
 <p>Ces données ne sont ni vendues ni partagées. Elles ne sont transmises qu'aux réseaux concernés et aux assistants que l'administrateur a autorisés.</p>
 <p>Déconnecter un compte efface immédiatement ses jetons, statistiques, commentaires et messages. Pour demander la suppression de tes données, écris au compte avec lequel tu as échangé.</p>`);
 
