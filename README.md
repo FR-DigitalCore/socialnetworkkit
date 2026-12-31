@@ -74,19 +74,9 @@ Les fichiers de la médiathèque sont accessibles à quiconque connaît leur adr
 
 ## Déployer automatiquement
 
-À chaque envoi sur `main`, GitHub Actions lance les tests puis `deploy.sh` sur le VPS. Sans les secrets ci-dessous, il s'arrête après les tests. Si la nouvelle version ne démarre pas, la précédente est rétablie.
+À chaque envoi sur `main`, GitHub Actions lance les tests. S'ils réussissent, [Komodo](https://komo.do), installé sur le VPS, récupère la nouvelle version et relance l'application. Aucun secret n'est à créer dans GitHub.
 
-Secrets à créer dans Settings, Secrets and variables, Actions :
-
-| Secret | Valeur |
-|---|---|
-| `VPS_HOST` | adresse IP du VPS |
-| `VPS_USER` | utilisateur SSH, autorisé à utiliser Docker |
-| `VPS_SSH_KEY` | clé privée réservée au déploiement |
-| `VPS_HOST_KEY` | clé publique du serveur, contenu de `/etc/ssh/ssh_host_ed25519_key.pub` |
-| `VPS_PORT` | seulement si SSH n'utilise pas le port 22 |
-
-Dans `~/.ssh/authorized_keys`, limite cette clé au script : `restrict,command="/chemin/vers/socialnetworkkit/deploy.sh" ssh-ed25519 …`
+Pour déployer à la main sur le VPS : `./deploy.sh`. Si la nouvelle version ne démarre pas, ce script rétablit la précédente.
 
 ## Sauvegarder
 
