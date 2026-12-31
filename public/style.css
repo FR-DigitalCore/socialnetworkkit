@@ -4,7 +4,7 @@
 :root {
   --plate: #e3ecec; --sheet: #ffffff; --ink: #123c38; --soft: #4b6865; --line: #bfd0ce;
   --filament: #ffc629; --alert: #b3321f; --focus: #2c64d8;
-  --instagram: #c2378b; --facebook: #2c64d8; --tiktok: #123c38; --linkedin: #0a66c2;
+  --instagram: #c2378b; --facebook: #2c64d8; --tiktok: #123c38; --linkedin: #0b7285;
   color: var(--ink); background: var(--plate);
   font: 1rem/1.5 Instrument, system-ui, sans-serif;
 }
@@ -83,7 +83,7 @@ legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
 .thread p { max-width: 80%; padding: .45rem .75rem; border-radius: 6px; background: var(--plate); overflow-wrap: anywhere; white-space: pre-line; }
 .thread p.mine { justify-self: end; background: var(--ink); color: #fff; }
 .net { display: inline-block; width: 1.6rem; height: .55rem; border-radius: 3px; background: var(--tiktok); margin-right: .5rem; }
-.net.instagram { background: var(--instagram); } .net.facebook { background: var(--facebook); }
+.net.instagram { background: var(--instagram); } .net.facebook { background: var(--facebook); } .net.linkedin { background: var(--linkedin); }
 
 .scroll { overflow-x: auto; background: var(--sheet); border-radius: 8px; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
